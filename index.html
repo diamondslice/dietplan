@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>PLAYBOOK / P+M</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0c08;
+    --surface: #1a1410;
+    --surface2: #231c14;
+    --amber: #e8a642;
+    --amber-dim: #b07a28;
+    --amber-glow: #f5c060;
+    --cream: #f0e6cc;
+    --cream-dim: #c4b08a;
+    --red: #c0533a;
+    --green: #6b9e5e;
+    --border: #3a2e1e;
+    --border-bright: #5a4530;
+    --font-mono: 'Space Mono', monospace;
+    --font-serif: 'Playfair Display', serif;
+    --scan-line: rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--cream); font-family: var(--font-mono); min-height: 100vh; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; inset: 0; background: repeating-linear-gradient(0deg, var(--scan-line) 0px, var(--scan-line) 1px, transparent 1px, transparent 3px); pointer-events: none; z-index: 1000; }
+  body::after { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse at 50% 0%, rgba(232,166,66,0.06) 0%, transparent 70%); pointer-events: none; z-index: 999; }
+
+  .header { padding: 18px 16px 10px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg); z-index: 100; }
+  .header-top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 4px; }
+  .logo { font-family: var(--font-serif); font-size: 22px; color: var(--amber-glow); }
+  .logo-sub { font-size: 9px; color: var(--amber-dim); letter-spacing: 0.3em; text-transform: uppercase; }
+  .header-tag { font-size: 9px; color: var(--amber-dim); letter-spacing: 0.2em; border: 1px solid var(--border-bright); padding: 2px 6px; }
+
+  .nav { display: flex; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; background: var(--bg); }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav-btn { flex-shrink: 0; padding: 9px 11px; font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--amber-dim); background: none; border: none; border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
+  .nav-btn.active { color: var(--amber-glow); border-bottom-color: var(--amber); }
+
+  .main { padding: 14px; max-width: 480px; margin: 0 auto; }
+  .section { display: none; animation: fadeIn 0.2s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; } }
+
+  /* BUILDER */
+  .builder { background: var(--surface); border: 1px solid var(--amber-dim); margin-bottom: 14px; }
+  .builder-header { padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; border-bottom: 1px solid var(--border); }
+  .builder-title { font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--amber-glow); font-weight: 700; }
+  .builder-body { padding: 12px 14px; }
+  .builder-step { margin-bottom: 14px; }
+  .step-label { font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--amber-dim); margin-bottom: 7px; display: flex; align-items: center; gap: 6px; }
+  .step-num { background: var(--amber); color: var(--bg); font-size: 7px; font-weight: 700; padding: 1px 5px; }
+  .pill-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+  .pill { font-family: var(--font-mono); font-size: 9px; padding: 5px 10px; border: 1px solid var(--border-bright); background: var(--surface2); color: var(--cream-dim); cursor: pointer; letter-spacing: 0.05em; transition: all 0.12s; }
+  .pill.selected { background: var(--amber); color: var(--bg); border-color: var(--amber); font-weight: 700; }
+  .pill.carb-selected { background: var(--green); color: var(--bg); border-color: var(--green); font-weight: 700; }
+  .pill.dim-pill { opacity: 0.3; }
+  .builder-output { display: none; margin-top: 12px; border-top: 1px solid var(--border); padding-top: 12px; }
+  .builder-output.on { display: block; }
+  .build-result { background: var(--surface2); border: 1px solid var(--border-bright); padding: 12px; }
+  .build-title { font-size: 11px; color: var(--amber-glow); font-weight: 700; margin-bottom: 8px; }
+  .blabel { font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--amber-dim); margin: 9px 0 4px; }
+  .bchips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .bchip { font-size: 9px; padding: 3px 8px; border: 1px solid; }
+  .bchip.s { background: rgba(192,83,58,0.1); border-color: #8a3a28; color: #e08060; }
+  .bchip.v { background: rgba(107,158,94,0.1); border-color: #4a7a5a; color: var(--green); }
+  .bchip.a { background: rgba(232,166,66,0.08); border-color: var(--border-bright); color: var(--cream-dim); }
+  .build-note { font-size: 10px; color: var(--cream-dim); margin-top: 9px; line-height: 1.5; font-style: italic; border-top: 1px solid var(--border); padding-top: 7px; }
+
+  /* GENERIC CARD */
+  .card { background: var(--surface); border: 1px solid var(--border); margin-bottom: 10px; overflow: hidden; }
+  .card-header { padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; }
+  .card-title { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--amber); font-weight: 700; }
+  .card-meta { font-size: 9px; color: var(--cream-dim); margin-top: 3px; }
+  .arr { font-size: 10px; color: var(--amber-dim); transition: transform 0.2s; flex-shrink: 0; margin-left: 8px; }
+  .card.open .arr { transform: rotate(90deg); }
+  .card-body { display: none; padding: 0 14px 14px; border-top: 1px solid var(--border); }
+  .card.open .card-body { display: block; animation: fadeIn 0.15s; }
+
+  .rl { font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--amber-dim); margin: 12px 0 6px; }
+  .il { list-style: none; }
+  .il li { font-size: 11px; color: var(--cream); padding: 3px 0; border-bottom: 1px solid rgba(58,46,30,0.5); display: flex; gap: 8px; }
+  .il li::before { content: '—'; color: var(--amber-dim); flex-shrink: 0; }
+  .sl { list-style: none; counter-reset: s; }
+  .sl li { font-size: 11px; color: var(--cream-dim); padding: 5px 0 5px 22px; position: relative; line-height: 1.5; border-bottom: 1px solid rgba(58,46,30,0.3); counter-increment: s; }
+  .sl li::before { content: counter(s); position: absolute; left: 0; color: var(--amber); font-size: 9px; font-weight: 700; top: 7px; }
+  .use-in { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .uc { font-size: 9px; background: var(--surface2); border: 1px solid var(--border-bright); color: var(--cream-dim); padding: 3px 8px; }
+  .nb { background: rgba(232,166,66,0.05); border-left: 2px solid var(--amber-dim); padding: 8px 10px; margin-top: 10px; font-size: 10px; color: var(--cream-dim); line-height: 1.5; font-style: italic; }
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0; }
+  .tag { font-size: 8px; letter-spacing: 0.13em; text-transform: uppercase; padding: 3px 7px; border: 1px solid var(--border-bright); color: var(--cream-dim); }
+  .tag.p { border-color: var(--amber-dim); color: var(--amber); }
+
+  /* SECTION TITLE */
+  .st { font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--amber-dim); margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+  .st::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, var(--border), transparent); }
+
+  /* MEALS */
+  .filter-bar { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 12px; }
+  .fb { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase; padding: 4px 9px; border: 1px solid var(--border-bright); background: none; color: var(--cream-dim); cursor: pointer; }
+  .fb.active { background: var(--amber); color: var(--bg); border-color: var(--amber); }
+  .meal-grid { display: flex; flex-direction: column; gap: 7px; }
+  .mr { background: var(--surface); border: 1px solid var(--border); padding: 10px 12px; cursor: pointer; }
+  .mn { font-size: 12px; color: var(--cream); margin-bottom: 4px; }
+  .mc { font-size: 9px; color: var(--amber-dim); }
+  .mnote { font-size: 9px; color: var(--cream-dim); margin-top: 6px; display: none; line-height: 1.5; border-top: 1px solid var(--border); padding-top: 5px; }
+  .mr.open .mnote { display: block; }
+
+  /* TEMPLATE BOX */
+  .tb { background: var(--surface2); border: 1px solid var(--border-bright); padding: 12px 14px; margin-bottom: 12px; font-size: 11px; color: var(--cream); line-height: 1.7; }
+  .tb strong { color: var(--amber-glow); }
+
+  /* RULES */
+  .rr { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+  .rb { color: var(--amber); font-size: 10px; flex-shrink: 0; margin-top: 1px; }
+  .rt { font-size: 11px; color: var(--cream-dim); line-height: 1.5; }
+
+  /* SHOPPING */
+  .sc { margin-bottom: 14px; }
+  .sct { font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--amber); margin-bottom: 6px; font-weight: 700; }
+  .si { display: flex; justify-content: space-between; align-items: baseline; padding: 5px 0; border-bottom: 1px solid rgba(58,46,30,0.4); font-size: 11px; }
+  .sin { color: var(--cream); }
+  .siq { color: var(--amber-dim); font-size: 10px; }
+
+  /* SNACKS */
+  .snack-card { background: var(--surface); border: 1px solid var(--border); margin-bottom: 7px; overflow: hidden; }
+  .snack-h { padding: 10px 12px; display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+  .snack-em { font-size: 15px; flex-shrink: 0; }
+  .snack-name { font-size: 11px; color: var(--cream); flex: 1; line-height: 1.3; }
+  .badge { font-size: 7px; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 5px; border: 1px solid; flex-shrink: 0; }
+  .badge.hp { color: var(--amber); border-color: var(--amber-dim); }
+  .badge.hf { color: var(--green); border-color: #4a7a5a; }
+  .badge.ft { color: var(--cream-dim); border-color: var(--border-bright); }
+  .snack-body { display: none; padding: 0 12px 11px; border-top: 1px solid var(--border); }
+  .snack-card.open .snack-body { display: block; animation: fadeIn 0.15s; }
+  .snack-card.open .arr { transform: rotate(90deg); }
+  .sing { font-size: 10px; color: var(--cream-dim); padding: 2px 0; display: flex; gap: 6px; }
+  .sing::before { content: '·'; color: var(--amber-dim); flex-shrink: 0; }
+  .stip { font-size: 10px; color: var(--amber-dim); margin-top: 6px; font-style: italic; }
+
+  .ak { background: var(--surface2); border: 1px solid var(--border-bright); padding: 12px 14px; margin-bottom: 8px; }
+  .ak-title { font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--amber); margin-bottom: 8px; font-weight: 700; }
+  .aks { margin-bottom: 8px; }
+  .aksn { font-size: 8px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--cream-dim); margin-bottom: 4px; }
+  .akchips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .akchip { font-size: 9px; background: var(--surface); border: 1px solid var(--border); color: var(--cream-dim); padding: 2px 7px; }
+
+  /* SMOOTHIES */
+  .smcard { background: var(--surface); border: 1px solid var(--border); padding: 12px 14px; margin-bottom: 8px; }
+  .smname { font-size: 11px; color: var(--amber-glow); font-weight: 700; margin-bottom: 7px; }
+  .smlist { list-style: none; font-size: 10px; color: var(--cream-dim); line-height: 1.9; }
+  .smlist li::before { content: '— '; color: var(--amber-dim); }
+
+  /* WEEK */
+  .day-card { background: var(--surface); border: 1px solid var(--border); margin-bottom: 8px; overflow: hidden; }
+  .day-h { padding: 9px 13px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+  .day-n { font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--amber); font-weight: 700; }
+  .day-b { display: none; padding: 0 13px 12px; border-top: 1px solid var(--border); }
+  .day-card.open .day-b { display: block; }
+  .day-card.open .arr { transform: rotate(90deg); }
+  .dm { font-size: 11px; color: var(--cream-dim); padding: 4px 0; border-bottom: 1px dashed rgba(58,46,30,0.5); display: flex; align-items: center; gap: 8px; }
+  .dm::before { content: '▸'; color: var(--amber-dim); font-size: 8px; flex-shrink: 0; }
+
+  .pulse { display: inline-block; width: 5px; height: 5px; background: var(--amber); border-radius: 50%; animation: pulse 2s infinite; margin-right: 4px; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .divider { height: 1px; background: linear-gradient(to right, transparent, var(--border-bright), transparent); margin: 14px 0; }
+  .dim { color: var(--cream-dim); font-size: 10px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="logo">Playbook</div>
+      <div class="logo-sub"><span class="pulse"></span>P + M System</div>
+    </div>
+    <div class="header-tag">HIGH PROTEIN</div>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showSection('meals',this)">MEALS</button>
+  <button class="nav-btn" onclick="showSection('proteins',this)">PROTEINS</button>
+  <button class="nav-btn" onclick="showSection('sauces',this)">SAUCES</button>
+  <button class="nav-btn" onclick="showSection('snacks',this)">SNACKS</button>
+  <button class="nav-btn" onclick="showSection('smoothies',this)">SMOOTHIES</button>
+  <button class="nav-btn" onclick="showSection('week',this)">WEEK</button>
+  <button class="nav-btn" onclick="showSection('shop',this)">SHOP</button>
+  <button class="nav-btn" onclick="showSection('rules',this)">RULES</button>
+</nav>
+
+<div class="main">
+
+<!-- ═══ MEALS ═══ -->
+<div class="section active" id="section-meals">
+  <div class="builder">
+    <div class="builder-header" onclick="toggleBuilder()">
+      <span class="builder-title">⚙ Meal Builder</span>
+      <span class="arr" id="barr">▶</span>
+    </div>
+    <div class="builder-body" id="bbody" style="display:none">
+      <div class="builder-step">
+        <div class="step-label"><span class="step-num">01</span> Pick a Protein</div>
+        <div class="pill-grid" id="ppills"></div>
+      </div>
+      <div class="builder-step">
+        <div class="step-label"><span class="step-num">02</span> Pick a Carb</div>
+        <div class="pill-grid" id="cpills"></div>
+      </div>
+      <div class="builder-output" id="bout">
+        <div class="build-result" id="bres"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="st">Quick Decide</div>
+  <div class="tb"><strong>Template:</strong> 1 protein + 1 carb + 1 veg/bean + 1 sauce + optional crunch/acid</div>
+
+  <div class="filter-bar">
+    <button class="fb active" onclick="filterMeals('all',this)">ALL</button>
+    <button class="fb" onclick="filterMeals('breakfast',this)">BREAKFAST</button>
+    <button class="fb" onclick="filterMeals('bowl',this)">BOWLS</button>
+    <button class="fb" onclick="filterMeals('pasta',this)">PASTA</button>
+    <button class="fb" onclick="filterMeals('mexican',this)">MEX</button>
+    <button class="fb" onclick="filterMeals('premium',this)">PREMIUM</button>
+    <button class="fb" onclick="filterMeals('fast',this)">FAST</button>
+  </div>
+  <div class="meal-grid" id="meal-grid"></div>
+</div>
+
+<!-- ═══ PROTEINS ═══ -->
+<div class="section" id="section-proteins">
+  <div class="st">Protein Building Blocks</div>
+
+  <div class="card" id="c-chicken">
+    <div class="card-header" onclick="tc('c-chicken')">
+      <div><div class="card-title">Velveted Chicken Breast</div><div class="card-meta">~8 portions / 4 lb · fridge 3-4d · freezer ✓</div></div>
+      <span class="arr">▶</span>
+    </div>
+    <div class="card-body">
+      <div class="tags"><span class="tag p">Primary Lean</span><span class="tag">Bowls</span><span class="tag">Pasta</span><span class="tag">Wraps</span></div>
+      <div class="rl">Ingredients</div>
+      <ul class="il"><li>4 lb chicken breast, sliced thin against grain</li><li>4 egg whites</li><li>2 tsp baking soda</li><li>4 tsp cornstarch</li><li>2 tsp kosher salt</li><li>1 tsp neutral oil (optional)</li></ul>
+      <div class="rl">Method</div>
+      <ol class="sl"><li>Slice thin, keep uniform</li><li>Mix egg whites, baking soda, cornstarch, salt — toss with chicken</li><li>Rest 15–30 min exactly</li><li>Optional: rinse lightly, pat very dry</li><li>Par-cook in hot pan or blanch — don't fully cook</li><li>Cool fast, portion. Finish cooking in final dish</li></ol>
+      <div class="rl">Use It In</div>
+      <div class="use-in"><span class="uc">Fried Rice</span><span class="uc">Teriyaki Bowl</span><span class="uc">Enchilada Wrap</span><span class="uc">Garlic Pasta</span><span class="uc">Bean Potato</span></div>
+      <div class="nb">Makes chicken breast feel far less like diet food. Keep lightly seasoned at prep so it fits any cuisine.</div>
+    </div>
+  </div>
+
+  <div class="card" id="c-beef-shred">
+    <div class="card-header" onclick="tc('c-beef-shred')">
+      <div><div class="card-title">Shredded Beef (Pressure Cooker)</div><div class="card-meta">~8-10 portions / 3-4 lb · fridge 4d · freezer ✓✓</div></div>
+      <span class="arr">▶</span>
+    </div>
+    <div class="card-body">
+      <div class="tags"><span class="tag p">Workhorse</span><span class="tag">Chuck or Top Round</span></div>
+      <div class="rl">Ingredients</div>
+      <ul class="il"><li>3-4 lb chuck (richer) or top round (leaner)</li><li>1 onion sliced or 2 cups frozen onion</li><li>6 cloves garlic or 2 tsp garlic powder</li><li>1-2 cups bone broth</li><li>2 tsp kosher salt, 1 tsp black pepper</li><li>Optional: tomato paste, cumin, oregano, chili flake</li></ul>
+      <div class="rl">Method</div>
+      <ol class="sl"><li>Season generously. Sear optional but adds depth</li><li>Load cooker with onions, garlic, broth, beef</li><li>Pressure cook until pull-apart tender</li><li>Shred warm, return some liquid to keep moist</li><li>For lower fat: chill and skim hardened fat first</li><li>Freeze half if not used within 4 days</li></ol>
+      <div class="use-in"><span class="uc">Rice Bowls</span><span class="uc">Burritos</span><span class="uc">Loaded Potato</span><span class="uc">Quick Ragu</span><span class="uc">Beef Bean Soup</span></div>
+      <div class="nb">One of the best make-ahead proteins in the system. Chuck = luxurious. Top Round = lean. Both great.</div>
+    </div>
+  </div>
+
+  <div class="card" id="c-ground">
+    <div class="card-header" onclick="tc('c-ground')">
+      <div><div class="card-title">Ground Beef From Frozen</div><div class="card-meta">1 lb = 3-4 servings · cooks from frozen</div></div>
+      <span class="arr">▶</span>
+    </div>
+    <div class="card-body">
+      <div class="tags"><span class="tag p">Insurance Policy</span><span class="tag">90/10 or 93/7</span></div>
+      <div class="rl">Method</div>
+      <ol class="sl"><li>Skillet medium heat. Frozen block, sear one side 2-3 min</li><li>Flip, splash water or broth, start scraping</li><li>Keep breaking apart as outer layers soften</li><li>Season AFTER it starts crumbling</li><li>Drain lightly if needed</li></ol>
+      <div class="use-in"><span class="uc">Taco Beef</span><span class="uc">Quick Chili</span><span class="uc">Ragu</span><span class="uc">Korean Bowl</span><span class="uc">Stuffed Potato</span></div>
+      <div class="nb">Flat frozen packs = major friction reducer. Your insurance for chaotic nights.</div>
+    </div>
+  </div>
+
+  <div class="card" id="c-salmon">
+    <div class="card-header" onclick="tc('c-salmon')">
+      <div><div class="card-title">Baked Salmon Mix</div><div class="card-meta">~6-8 portions / 2 lb · fridge 2-3d · best fresh</div></div>
+      <span class="arr">▶</span>
+    </div>
+    <div class="card-body">
+      <ul class="il"><li>2 lb salmon, salt + pepper</li><li>0% Greek yogurt + a little light mayo</li><li>Sriracha, soy sauce</li><li>Rice vinegar or lemon juice</li></ul>
+      <div class="rl">Method</div>
+      <ol class="sl"><li>Bake gently at 275°F until just cooked through</li><li>Cool slightly, flake into large pieces</li><li>Mix dressing: yogurt + light mayo + sriracha + soy + acid</li><li>Fold gently. Under-dress if sitting overnight</li></ol>
+      <div class="use-in"><span class="uc">Sushi Bowls</span><span class="uc">Wraps</span><span class="uc">Toast</span><span class="uc">Rice Paper Rolls</span></div>
+      <div class="nb">Scratches the sushi itch without the takeout habit. Little mayo makes texture more forgiving.</div>
+    </div>
+  </div>
+
+  <div class="card" id="c-shrimp">
+    <div class="card-header" onclick="tc('c-shrimp')">
+      <div><div class="card-title">Shrimp (Fast Cook)</div><div class="card-meta">2 lb bag = 6-8 servings · cook from frozen</div></div>
+      <span class="arr">▶</span>
+    </div>
+    <div class="card-body">
+      <ol class="sl"><li>Thaw under cold running water a few minutes</li><li>Pat dry so it sears instead of steams</li><li>Hot pan, cook just until pink + firm — don't overcook</li><li>Season for the dish direction: soy+garlic, chili+lemon, ginger+broth</li></ol>
+      <div class="use-in"><span class="uc">Fried Rice</span><span class="uc">Garlic Pasta</span><span class="uc">Broth Soup</span><span class="uc">Teriyaki Bowl</span><span class="uc">Tacos</span></div>
+      <div class="nb">Cleanest emergency protein. Cooks in minutes from frozen.</div>
+    </div>
+  </div>
+
+  <div class="card" id="c-eggs">
+    <div class="card-header" onclick="tc('c-eggs')">
+      <div><div class="card-title">Egg + Egg White Base</div><div class="card-meta">6-8 portions · fridge 3d or make fresh</div></div>
+      <span class="arr">▶</span>
+    </div>
+    <div class="card-body">
+      <ol class="sl"><li>Cook softly, slightly underdone (will reheat later)</li><li>Use mostly whites + some whole eggs for flavor</li><li>Fold in frozen peppers, onions, spinach, or potatoes</li><li>Cool fast and portion for burritos</li></ol>
+      <div class="use-in"><span class="uc">Burritos</span><span class="uc">Fried Rice</span><span class="uc">Sandwiches</span><span class="uc">Egg + Potato Bowl</span></div>
+      <div class="nb">Cheese blend: 70-80% fat-free + 20-30% 2% is the move.</div>
+    </div>
+  </div>
+
+  <div class="card" id="c-beans">
+    <div class="card-header" onclick="tc('c-beans')">
+      <div><div class="card-title">Pressure Cooker Beans</div><div class="card-meta">~8-10 portions / 1 lb dry · fridge 5d · freezer ✓</div></div>
+      <span class="arr">▶</span>
+    </div>
+    <div class="card-body">
+      <ul class="il"><li>1 lb dry black, pinto, or chickpeas</li><li>Water, kosher salt</li><li>Bay leaf, garlic, or onion (optional)</li></ul>
+      <ol class="sl" style="margin-top:8px"><li>Rinse beans, pressure cook until tender</li><li>Salt toward end if playing safe on tenderness</li><li>Cool in their liquid for better texture</li><li>Portion with some liquid so they don't dry out</li></ol>
+      <div class="nb">Beans solve the digestion issue better than stacking more dairy protein. Include daily.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SAUCES ═══ -->
+<div class="section" id="section-sauces">
+  <div class="st">Sauce System</div>
+  <p class="dim" style="margin-bottom:12px;line-height:1.6">Fast, lower-fat, flexible. Push the same proteins into completely different meals.</p>
+
+  <div class="card" id="c-gy"><div class="card-header" onclick="tc('c-gy')"><div><div class="card-title">Garlic Yogurt Sauce</div><div class="card-meta">~2 cups · fridge 4-5d</div></div><span class="arr">▶</span></div>
+    <div class="card-body"><ul class="il"><li>0% Greek yogurt</li><li>Fresh grated garlic or garlic powder</li><li>Lemon juice</li><li>Salt + black pepper</li><li>Optional herbs or dill</li></ul><p style="font-size:10px;color:var(--cream-dim);margin-top:8px;line-height:1.5">Mix everything. Thin with water or Fairlife if needed.</p><div class="use-in"><span class="uc">Loaded Potato</span><span class="uc">Chicken Bowl</span><span class="uc">Shrimp Wrap</span><span class="uc">Burrito</span><span class="uc">Spicy Beef</span></div><div class="nb">Best sauce in the system. Works on almost everything.</div></div>
+  </div>
+
+  <div class="card" id="c-sm"><div class="card-header" onclick="tc('c-sm')"><div><div class="card-title">Spicy Yogurt-Mayo</div><div class="card-meta">~1.5 cups · fridge 4-5d</div></div><span class="arr">▶</span></div>
+    <div class="card-body"><ul class="il"><li>Equal parts 0% Greek yogurt + light mayo (go heavier yogurt)</li><li>Sriracha to taste</li><li>Soy or salt</li><li>Rice vinegar or lemon</li></ul><p style="font-size:10px;color:var(--cream-dim);margin-top:8px">Mayo adds body and cling — use it for that, not flavor.</p><div class="use-in"><span class="uc">Salmon Bowl</span><span class="uc">Taco Bowl</span><span class="uc">Shrimp Wrap</span><span class="uc">Rice Bowl</span></div></div>
+  </div>
+
+  <div class="card" id="c-ter"><div class="card-header" onclick="tc('c-ter')"><div><div class="card-title">Teriyaki Lite</div><div class="card-meta">~1.5 cups · fridge 1 week</div></div><span class="arr">▶</span></div>
+    <div class="card-body"><ul class="il"><li>Soy sauce</li><li>Rice vinegar</li><li>Small amount honey or low-cal sweetener</li><li>Garlic + ginger</li><li>Cornstarch slurry</li></ul><ol class="sl" style="margin-top:6px"><li>Simmer soy, vinegar, sweetener, garlic, ginger</li><li>Add cornstarch slurry, cook until glossy</li><li>Don't over-thicken — should coat lightly</li></ol><div class="nb">Easiest takeout-style lane. Chicken, beef, shrimp — all of them.</div></div>
+  </div>
+
+  <div class="card" id="c-rag"><div class="card-header" onclick="tc('c-rag')"><div><div class="card-title">Simple Tomato Ragu Base</div><div class="card-meta">~4 cups · fridge 5d · freezer ✓</div></div><span class="arr">▶</span></div>
+    <div class="card-body"><ul class="il"><li>Crushed tomatoes</li><li>Tomato paste</li><li>Garlic</li><li>Salt, pepper, oregano, chili flake</li><li>Optional bone broth packet for body + protein</li></ul><ol class="sl" style="margin-top:6px"><li>Cook tomato paste until darker and sweeter</li><li>Add garlic, then crushed tomatoes</li><li>Simmer until thick and spoonable</li><li>Season aggressively — needs to carry pasta or potatoes</li></ol></div>
+  </div>
+
+  <div class="card" id="c-pep"><div class="card-header" onclick="tc('c-pep')"><div><div class="card-title">Peppercorn Bone Broth Sauce</div><div class="card-meta">2 servings · make fresh</div></div><span class="arr">▶</span></div>
+    <div class="card-body"><ul class="il"><li>1 packet bone broth powder</li><li>Cracked black peppercorns</li><li>Garlic or shallot</li><li>0% Greek yogurt or Fairlife milk</li><li>Optional mustard</li></ul><ol class="sl" style="margin-top:6px"><li>After searing steak/chicken, toast peppercorns in pan</li><li>Add garlic/shallot if using</li><li>Whisk broth powder into water, add to pan, reduce</li><li>Off low heat, whisk in yogurt or Fairlife until smooth</li><li>Touch of mustard for steakhouse energy</li></ol><div class="nb">Most premium-feeling sauce in the book. Steak frites, chicken cutlet, steak + rice.</div></div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="st">Bone Broth Packet Uses</div>
+  <div class="tb" style="font-size:10px;line-height:2"><strong>Fast soup:</strong> hot water + packet + frozen veg + any protein<br><strong>Pan sauce:</strong> use instead of stock for quick reductions<br><strong>Taco beef hack:</strong> splash in to keep lean beef juicy<br><strong>Tomato depth:</strong> drop in chili or ragu for body + protein<br><strong>Brothy rice bowl:</strong> concentrate over rice + scallions + protein</div>
+</div>
+
+<!-- ═══ SNACKS ═══ -->
+<div class="section" id="section-snacks">
+  <div class="st">20 Quick Snacks</div>
+  <p class="dim" style="margin-bottom:12px;line-height:1.6">High protein · high fiber · low friction. Grab + assemble in 2 minutes.</p>
+  <div id="snack-list"></div>
+  <div class="divider"></div>
+  <div class="st">Always Keep Stocked</div>
+  <div class="ak">
+    <div class="aks"><div class="aksn">Fridge</div><div class="akchips"><span class="akchip">Washed cucumbers</span><span class="akchip">Baby carrots</span><span class="akchip">Yogurt sauces</span><span class="akchip">Boiled eggs</span><span class="akchip">Berries</span></div></div>
+    <div class="aks"><div class="aksn">Freezer</div><div class="akchips"><span class="akchip">Edamame bags</span><span class="akchip">Frozen fruit</span><span class="akchip">Broth cubes</span></div></div>
+    <div class="aks"><div class="aksn">Pantry</div><div class="akchips"><span class="akchip">Cereal</span><span class="akchip">PB powder</span><span class="akchip">Chia seeds</span><span class="akchip">Hummus</span><span class="akchip">Tajín</span></div></div>
+  </div>
+</div>
+
+<!-- ═══ SMOOTHIES ═══ -->
+<div class="section" id="section-smoothies">
+  <div class="st">Protein Smoothies</div>
+  <p class="dim" style="margin-bottom:12px;line-height:1.6">All built around whey + Fairlife. Add chia seeds to any for extra fiber. Blend from frozen — no ice needed.</p>
+
+  <div class="smcard"><div class="smname">Chocolate PB Banana</div><ul class="smlist"><li>1 scoop chocolate whey</li><li>1 banana</li><li>1 tbsp peanut butter powder</li><li>1 tbsp chia seeds</li><li>1 cup Fairlife · ice</li></ul></div>
+  <div class="smcard"><div class="smname">Berry Cheesecake</div><ul class="smlist"><li>1 scoop vanilla or unflavored whey</li><li>1 cup frozen berries</li><li>½ cup Greek yogurt</li><li>1 tbsp chia seeds</li><li>Fairlife or water</li></ul></div>
+  <div class="smcard"><div class="smname">Chocolate Cherry Recovery</div><ul class="smlist"><li>Chocolate whey</li><li>Frozen cherries</li><li>Spinach</li><li>Oats</li><li>Fairlife</li></ul></div>
+  <div class="smcard"><div class="smname">Green Tropical</div><ul class="smlist"><li>Unflavored whey</li><li>Frozen mango</li><li>Spinach</li><li>Greek yogurt</li><li>Lime juice</li></ul></div>
+  <div class="smcard"><div class="smname">Mocha Oat</div><ul class="smlist"><li>Chocolate whey</li><li>Cold brew coffee</li><li>Oats</li><li>Fairlife</li></ul></div>
+
+  <div class="divider"></div>
+  <div class="st">Creatine</div>
+  <div class="tb" style="font-size:10px;line-height:2"><strong>5g creatine monohydrate daily.</strong> Timing doesn't matter — consistency does.<br>Easy spots: smoothies · cereal bowls · post-workout shakes<br>Increase water when upping protein + fiber.</div>
+</div>
+
+<!-- ═══ WEEK ═══ -->
+<div class="section" id="section-week">
+  <div class="st">7-Day Rotation</div>
+  <p class="dim" style="margin-bottom:12px;line-height:1.6">Defaults only — swap freely. Prep Sunday, remix all week.</p>
+  <div id="week-cards"></div>
+  <div class="divider"></div>
+  <div class="st">Weekly Prep Flow</div>
+  <div class="tb" style="font-size:10px;line-height:2.1"><strong>① Start longest first</strong> — shredded beef + beans in pressure cooker<br><strong>② Velvet chicken</strong> while that cooks. Par-cook + cool fast<br><strong>③ Big pot of rice</strong> — chill part for fried rice, freeze rest<br><strong>④ Bake potatoes</strong> in bulk for breakfasts + loaded meals<br><strong>⑤ Bake salmon</strong> on gentle heat, mix + refrigerate<br><strong>⑥ Make 2-3 sauces</strong> — garlic yogurt, spicy mayo, teriyaki<br><strong>⑦ Flat-pack freezer</strong> — chicken, beef, rice, beans. Label.<br><strong>⑧ Reset fridge</strong> — eye level: chicken, beef, rice, yogurt sauce</div>
+</div>
+
+<!-- ═══ SHOP ═══ -->
+<div class="section" id="section-shop">
+  <div class="st">Shopping Reference</div>
+  <div class="sc"><div class="sct">Proteins — Weekly</div>
+    <div class="si"><span class="sin">Chicken Breast</span><span class="siq">6-8 lb</span></div>
+    <div class="si"><span class="sin">Lean Ground Beef (90/10)</span><span class="siq">3-5 lb</span></div>
+    <div class="si"><span class="sin">Beef for Shredding</span><span class="siq">3-4 lb</span></div>
+    <div class="si"><span class="sin">Salmon</span><span class="siq">2-3 lb</span></div>
+    <div class="si"><span class="sin">Shrimp, frozen peeled</span><span class="siq">2 lb</span></div>
+    <div class="si"><span class="sin">Eggs</span><span class="siq">2 dozen</span></div>
+    <div class="si"><span class="sin">Liquid Egg Whites</span><span class="siq">1 carton</span></div>
+    <div class="si"><span class="sin">0% Greek Yogurt</span><span class="siq">1-2 tubs</span></div>
+    <div class="si"><span class="sin">Fairlife Milk</span><span class="siq">2-3 bottles</span></div>
+  </div>
+  <div class="sc"><div class="sct">Carbs — Weekly</div>
+    <div class="si"><span class="sin">Rice (dry)</span><span class="siq">4-6 cups</span></div>
+    <div class="si"><span class="sin">Potatoes (russet or Yukon)</span><span class="siq">6-10 large</span></div>
+    <div class="si"><span class="sin">Beans (dry + canned backup)</span><span class="siq">1-2 lb dry</span></div>
+    <div class="si"><span class="sin">Tortillas</span><span class="siq">as needed</span></div>
+    <div class="si"><span class="sin">Pasta</span><span class="siq">as needed</span></div>
+  </div>
+  <div class="sc"><div class="sct">Freezer</div>
+    <div class="si"><span class="sin">Frozen Vegetables (various)</span><span class="siq">6-10 bags</span></div>
+    <div class="si"><span class="sin">Frozen Berries + Mango</span><span class="siq">3-5 bags</span></div>
+    <div class="si"><span class="sin">Frozen Peppers + Onions</span><span class="siq">2-3 bags</span></div>
+    <div class="si"><span class="sin">Frozen Spinach</span><span class="siq">2 bags</span></div>
+    <div class="si"><span class="sin">Edamame bags</span><span class="siq">4-6 bags</span></div>
+  </div>
+  <div class="sc"><div class="sct">Pantry</div>
+    <div class="si"><span class="sin">Soy sauce, rice vinegar, Dijon</span><span class="siq">stock up</span></div>
+    <div class="si"><span class="sin">Crushed tomatoes, tomato paste</span><span class="siq">4-6 cans</span></div>
+    <div class="si"><span class="sin">Hot sauce, sriracha, chili crisp</span><span class="siq">stock up</span></div>
+    <div class="si"><span class="sin">Hummus</span><span class="siq">1-2 tubs</span></div>
+    <div class="si"><span class="sin">Tajín</span><span class="siq">1 bottle</span></div>
+    <div class="si"><span class="sin">PB powder</span><span class="siq">1 tub</span></div>
+    <div class="si"><span class="sin">Chia seeds</span><span class="siq">1 bag</span></div>
+    <div class="si"><span class="sin">Bone Broth Packets (Costco)</span><span class="siq">1 box</span></div>
+  </div>
+  <div class="sc"><div class="sct">Costco / Bulk Run</div>
+    <div class="si"><span class="sin">Rice</span><span class="siq">20-25 lb bag</span></div>
+    <div class="si"><span class="sin">Protein Powder</span><span class="siq">large tub</span></div>
+    <div class="si"><span class="sin">Lean Ground Beef</span><span class="siq">bulk packs</span></div>
+    <div class="si"><span class="sin">Chicken Breast</span><span class="siq">bulk freezer</span></div>
+    <div class="si"><span class="sin">Bone Broth Packets</span><span class="siq">2-3 boxes</span></div>
+    <div class="si"><span class="sin">Potatoes</span><span class="siq">10-20 lb bag</span></div>
+    <div class="si"><span class="sin">Eggs</span><span class="siq">Costco flat</span></div>
+  </div>
+</div>
+
+<!-- ═══ RULES ═══ -->
+<div class="section" id="section-rules">
+  <div class="st">Practical Rules</div>
+  <div class="tb"><strong>Core idea:</strong> Keep 2-4 proteins ready. At least 2 carbs cooked. Frozen veg on deck. A handful of sauces that push the same bases into different cuisines.</div>
+  <div class="rr"><span class="rb">◆</span><span class="rt">Don't rely on dairy for all protein. Yogurt, cheese, Fairlife are <em>support</em> pieces — not the whole plan.</span></div>
+  <div class="rr"><span class="rb">◆</span><span class="rt">Beans + frozen veg are not optional. Digestion fix + fullness strategy. At least one bean-based meal daily.</span></div>
+  <div class="rr"><span class="rb">◆</span><span class="rt">Have at least one truly easy meal every day. Protein cereal, yogurt bowl, broth soup, or burrito all count.</span></div>
+  <div class="rr"><span class="rb">◆</span><span class="rt">Never let the freezer go empty. Frozen veg, shrimp, rice, and ground beef keep the system alive on chaotic days.</span></div>
+  <div class="rr"><span class="rb">◆</span><span class="rt">Season boldly. Lean food tastes flat when under-seasoned. Acid, salt, pepper, garlic — all of them.</span></div>
+  <div class="rr"><span class="rb">◆</span><span class="rt">Keep it premium enough to want. That's what steak frites, peppercorn sauce, real cheese, and good potatoes are doing.</span></div>
+  <div class="rr"><span class="rb">◆</span><span class="rt">Freeze components and flavor boosters, not just full meals. Garlic confit cubes, caramelized onions, bean portions, broth concentrates.</span></div>
+  <div class="rr"><span class="rb">◆</span><span class="rt">Aim 25-40g fiber daily. Beans, potato skin, frozen veg, berries, oats, chia seeds.</span></div>
+  <div class="divider"></div>
+  <div class="st">Supplements</div>
+  <div class="rr"><span class="rb" style="color:var(--amber-glow)">①</span><span class="rt"><strong style="color:var(--amber)">Creatine monohydrate</strong> — 5g daily. Timing doesn't matter. Mix into smoothie, cereal, or shake.</span></div>
+  <div class="rr"><span class="rb" style="color:var(--amber-glow)">②</span><span class="rt"><strong style="color:var(--amber)">Whey protein</strong> — convenience tool, not meal replacement.</span></div>
+  <div class="rr"><span class="rb" style="color:var(--amber-glow)">③</span><span class="rt"><strong style="color:var(--amber)">Omega-3</strong> — helpful if fatty fish intake is inconsistent.</span></div>
+  <div class="rr"><span class="rb" style="color:var(--amber-glow)">④</span><span class="rt"><strong style="color:var(--amber)">Psyllium husk</strong> (optional) — if stool quality is still poor after adding beans, fruit, potatoes, and veg daily.</span></div>
+  <div class="divider"></div>
+  <div class="st">Souper Cubes Guide</div>
+  <div class="tb" style="font-size:10px;line-height:2.1"><strong>½ cup cubes</strong> — sauces, broth, yogurt sauces<br><strong>1 cup cubes</strong> — rice, beans, chili, ragu (2 cubes = light meal for two)<br><strong>2 cup cubes</strong> — shredded beef, curry, soups (1 cube = main protein for two)<br><br>Label with date + contents. Mix + match to avoid repetition.</div>
+</div>
+
+</div><!-- end .main -->
+
+<script>
+// NAV
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// CARD TOGGLE
+function tc(id) { document.getElementById(id).classList.toggle('open'); }
+
+// BUILDER
+const proteins = [
+  { name:'Velveted Chicken', sauces:['Garlic Yogurt','Teriyaki Lite','Spicy Yogurt-Mayo','Tomato Ragu','Peppercorn Sauce'], veg:['Frozen Broccoli','Spinach','Stir-Fry Mix','Frozen Peas','Cucumber'], addons:['Beans','Cheese Blend','Pickled Onions','Nori','Parm'], note:'Neutral base — points easily to Asian, Italian, or Mexican.' },
+  { name:'Shredded Beef', sauces:['Garlic Yogurt','Salsa','Tomato Ragu','Peppercorn Sauce'], veg:['Frozen Broccoli','Pickled Onions','Cucumber','Frozen Peppers'], addons:['Black Beans','Cheese Blend','Hot Sauce','Pickled Jalapeños'], note:'Rich enough to carry simple carbs. Best in Mexican or comfort builds.' },
+  { name:'Ground Beef', sauces:['Salsa + Yogurt','Teriyaki Lite','Tomato Ragu','Spicy Yogurt-Mayo'], veg:['Frozen Peas','Frozen Peppers','Spinach','Frozen Broccoli'], addons:['Black Beans','Cheese Blend','Chili Crisp','Egg'], note:'Season toward taco, Korean, Italian, or chili depending on the carb.' },
+  { name:'Salmon Mix', sauces:['Spicy Yogurt-Mayo','Garlic Yogurt','Soy + Rice Vinegar'], veg:['Cucumber','Edamame','Pickled Onions','Spinach'], addons:['Nori Strips','Avocado','Sesame Seeds','Chili Crisp'], note:"Already dressed — don't overload with heavy sauce. Best over rice or in a wrap." },
+  { name:'Shrimp', sauces:['Garlic Yogurt','Teriyaki Lite','Bone Broth + Chili','Spicy Yogurt-Mayo'], veg:['Stir-Fry Mix','Spinach','Frozen Broccoli','Snap Peas'], addons:['Chili Flake','Lemon','Parm','Chili Crisp'], note:'Fastest protein in the system. Season aggressively — shrimp absorbs fast.' },
+  { name:'Eggs + Whites', sauces:['Salsa','Hot Sauce','Garlic Yogurt','Soy + Sesame'], veg:['Frozen Peppers + Onions','Spinach','Tomatoes'], addons:['Black Beans','Cheese Blend','Potatoes','Avocado'], note:'Best for breakfast builds. Add a fridge protein to bulk it up fast.' },
+];
+
+const carbs = [
+  { name:'Rice', ok:['Velveted Chicken','Shrimp','Salmon Mix','Ground Beef','Shredded Beef'] },
+  { name:'Potato', ok:['Shredded Beef','Ground Beef','Eggs + Whites','Velveted Chicken'] },
+  { name:'Pasta', ok:['Velveted Chicken','Shrimp','Ground Beef'] },
+  { name:'Tortilla', ok:['Eggs + Whites','Ground Beef','Shredded Beef','Velveted Chicken','Salmon Mix'] },
+  { name:'Beans', ok:['Eggs + Whites','Ground Beef','Velveted Chicken','Shredded Beef'] },
+];
+
+let selPro = null, selCarb = null, builderOpen = false;
+
+function toggleBuilder() {
+  builderOpen = !builderOpen;
+  document.getElementById('bbody').style.display = builderOpen ? 'block' : 'none';
+  document.getElementById('barr').style.transform = builderOpen ? 'rotate(90deg)' : '';
+}
+
+function renderBuilder() {
+  // proteins
+  const pp = document.getElementById('ppills');
+  pp.innerHTML = '';
+  proteins.forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'pill' + (selPro && selPro.name === p.name ? ' selected' : '');
+    b.textContent = p.name;
+    b.onclick = () => { selPro = p; if(selCarb && !selCarb.ok.includes(p.name)) selCarb = null; renderBuilder(); };
+    pp.appendChild(b);
+  });
+  // carbs
+  const cp = document.getElementById('cpills');
+  cp.innerHTML = '';
+  carbs.forEach(c => {
+    const ok = !selPro || c.ok.includes(selPro.name);
+    const b = document.createElement('button');
+    b.className = 'pill' + (selCarb && selCarb.name === c.name ? ' carb-selected' : '') + (!ok ? ' dim-pill' : '');
+    b.textContent = c.name;
+    b.onclick = () => { if(ok) { selCarb = c; renderBuilder(); } };
+    cp.appendChild(b);
+  });
+  // output
+  const out = document.getElementById('bout');
+  const res = document.getElementById('bres');
+  if (selPro) {
+    out.classList.add('on');
+    res.innerHTML = `
+      <div class="build-title">${selPro.name}${selCarb ? ' + ' + selCarb.name : ''}</div>
+      <div class="blabel">Sauces</div><div class="bchips">${selPro.sauces.map(s=>`<span class="bchip s">${s}</span>`).join('')}</div>
+      <div class="blabel">Vegetables</div><div class="bchips">${selPro.veg.map(v=>`<span class="bchip v">${v}</span>`).join('')}</div>
+      <div class="blabel">Add-Ons</div><div class="bchips">${selPro.addons.map(a=>`<span class="bchip a">${a}</span>`).join('')}</div>
+      <div class="build-note">${selPro.note}</div>
+    `;
+  } else {
+    out.classList.remove('on');
+  }
+}
+
+// MEALS
+const meals = [
+  { name:'Breakfast Burrito', c:'Eggs · Beans · Potatoes · Cheese · Salsa', note:'Roll in large tortilla. Add taco beef or chicken to bulk up.', tags:['breakfast','mexican','fast'] },
+  { name:'Protein Cereal Bowl', c:'Fairlife · Whey · Cereal · Berries', note:'High-protein meal, not just a snack. Great on rushed mornings.', tags:['breakfast','fast'] },
+  { name:'Greek Yogurt Parfait', c:'0% Yogurt · Frozen Berries · Cereal · Chia', note:'Moderate crunchy toppings so it feels like a real dish.', tags:['breakfast','fast'] },
+  { name:'Chicken Teriyaki Bowl', c:'Velveted Chicken · Rice · Broccoli · Teriyaki Lite', note:'Finish with sesame seeds if you like them.', tags:['bowl','fast'] },
+  { name:'Chicken Fried Rice', c:'Rice · Chicken · Egg Whites · Stir-Fry Veg · Soy', note:'Extra soy, white pepper, and garlic go a long way.', tags:['bowl','fast'] },
+  { name:'Chicken Enchilada Wrap', c:'Chicken · Tortilla · Salsa · Cheese · Beans', note:'Roll and toast like a burrito, or bake lightly with more salsa.', tags:['mexican'] },
+  { name:'Garlic Chicken Pasta', c:'Chicken · Pasta · Garlic Confit · Broccoli · Parm', note:'Use pasta water to make it glossy — no oil needed.', tags:['pasta'] },
+  { name:'Shredded Beef Taco Bowl', c:'Shredded Beef · Rice · Beans · Salsa · Garlic Yogurt', note:'Add lettuce, pickled onions, or hot sauce.', tags:['bowl','mexican'] },
+  { name:'Shredded Beef Loaded Potato', c:'Baked Potato · Shredded Beef · Garlic Yogurt · Pickled Onions', note:'Very high satiety dinner.', tags:['bowl'] },
+  { name:'Quick Chili Bowl', c:'Ground Beef Chili · Yogurt · Scallions', note:'Tortilla chips on side only if it still fits the day.', tags:['bowl','fast'] },
+  { name:'Taco Bell Beef Quesadilla', c:'Taco Beef · Cheese · Tortilla · Spicy Yogurt-Mayo', note:'Cook until crisp. Cut into wedges.', tags:['mexican','fast'] },
+  { name:'Crunchwrap-Style Plate', c:'Taco Beef · Rice or Beans · Cheese · Yogurt Sauce · Tortilla', note:"Keep it lean and compact. Don't overbuild.", tags:['mexican'] },
+  { name:'Lean Ragu Pasta', c:'Ground Beef Ragu · Pasta · Optional Spinach', note:'High-protein pasta works especially well here.', tags:['pasta'] },
+  { name:'Korean-ish Beef Bowl', c:'Soy-Garlic Beef · Rice · Broccoli or Green Beans', note:'Add a fried egg if you want more richness.', tags:['bowl'] },
+  { name:'Pseudo Sushi Bowl', c:'Salmon Mix · Rice · Cucumber · Nori · Spicy Yogurt-Mayo', note:'Good with edamame or avocado — not required.', tags:['bowl'] },
+  { name:'Salmon Wrap', c:'Salmon Mix · Tortilla · Cucumber · Pickled Onions', note:'Great cold lunch option.', tags:['fast'] },
+  { name:'Shrimp Garlic Pasta', c:'Shrimp · Pasta · Garlic Cube · Chili Flake · Spinach', note:'Finish with lemon and Parm if wanted.', tags:['pasta'] },
+  { name:'Shrimp Broth Bowl', c:'Bone Broth · Shrimp · Spinach · Rice', note:'Reset meal when digestion is off.', tags:['bowl','fast'] },
+  { name:'Shrimp Fried Rice', c:'Rice · Shrimp · Eggs · Vegetables · Soy', note:'One of the best emergency dinners.', tags:['bowl','fast'] },
+  { name:'Steak Frites (High Protein)', c:'Tenderloin · Air-Fried Fries · Peppercorn Bone Broth Sauce', note:'Date-night dinner that still fits. Use leftover steak in rice bowls next day.', tags:['premium'] },
+  { name:'Steak Rice Plate', c:'Sliced Tenderloin · Rice · Broccoli · Peppercorn Sauce', note:'Easier than frites on a weeknight.', tags:['premium'] },
+  { name:'Eggs + Beans Bowl', c:'Eggs · Beans · Potatoes or Rice · Hot Sauce', note:'Simple, cheap, effective.', tags:['breakfast','fast'] },
+  { name:'Bone Broth Soup', c:'Broth Packet · Water · Veg · Leftover Protein', note:'Anti-takeout insurance meal.', tags:['fast'] },
+  { name:'Ragu Toast Melt', c:'Toast · Ragu · Cheese Blend', note:'Comfort-food lunch that stays within the system.', tags:['fast'] },
+  { name:'Chicken Tikka Bowl', c:'Velveted Chicken · Garam Masala Yogurt · Rice · Peas', note:'Same velveted chicken, dressed with tikka-style spiced yogurt sauce.', tags:['bowl'] },
+  { name:'Butter Chicken Bowl', c:'Velveted Chicken · Tomato + Bone Broth + Yogurt · Garam Masala', note:'Lighter using yogurt instead of cream. Over rice.', tags:['bowl'] },
+  { name:'Ground Beef Shawarma Bowl', c:'Ground Beef · Cumin/Coriander/Cinnamon · Rice · Garlic Yogurt', note:'Cucumber + tomato salad on top.', tags:['bowl'] },
+  { name:'Tandoori Shrimp Bowl', c:'Shrimp · Yogurt Tandoori Marinade · Rice · Frozen Veg', note:'Quick marinade, hot pan, bowl over rice.', tags:['bowl'] },
+];
+
+function renderMeals(filter) {
+  const g = document.getElementById('meal-grid');
+  g.innerHTML = '';
+  (filter === 'all' ? meals : meals.filter(m => m.tags.includes(filter))).forEach(m => {
+    const d = document.createElement('div');
+    d.className = 'mr';
+    d.innerHTML = `<div class="mn">${m.name}</div><div class="mc">${m.c}</div><div class="mnote">${m.note}</div>`;
+    d.onclick = () => d.classList.toggle('open');
+    g.appendChild(d);
+  });
+}
+
+function filterMeals(f, btn) {
+  document.querySelectorAll('.fb').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMeals(f);
+}
+
+// SNACKS
+const snacks = [
+  { em:'🥕', name:'Baby Carrots + Garlic Yogurt Dip', badges:['hp','ft'], ing:['Greek yogurt','garlic','lemon','salt'], tip:'Better protein than hummus-only' },
+  { em:'🥒', name:'Cucumbers + Tajín + Cottage Cheese or Yogurt', badges:['ft'], ing:['Persian or English cucumber','Tajín','cottage cheese or 0% yogurt'], tip:'Crunchy, salty, refreshing — zero effort' },
+  { em:'🍎', name:'Apple + PB Powder Yogurt Dip', badges:['hf','ft'], ing:['Greek yogurt','PB powder','cinnamon','apple slices'], tip:'Mix the dip first, slice apple fresh' },
+  { em:'🍓', name:'Greek Yogurt Parfait', badges:['hp','hf'], ing:['0% Greek yogurt','frozen berries (thawed)','cereal or granola','chia seeds'], tip:'Real meal, not just a snack' },
+  { em:'🫑', name:'Bell Pepper Boats', badges:['hf','ft'], ing:['Bell pepper halves','hummus','taco beef or yogurt sauce'], tip:'Stuff with whatever protein is in the fridge' },
+  { em:'🧆', name:'Hummus + Veg Plate', badges:['hf','ft'], ing:['Hummus','baby carrots','cucumbers','snap peas','peppers'], tip:'Classic for a reason. Pre-wash veg Sunday' },
+  { em:'🍿', name:'Protein Cereal Bowl', badges:['hp','ft'], ing:['Fairlife milk','whey protein','high-protein cereal'], tip:'Huge meal-snack hybrid. Works any time' },
+  { em:'🥚', name:'Jammy Eggs + Chili Crisp', badges:['hp','ft'], ing:['2-3 eggs, 7-min boil','chili crisp or hot sauce + soy'], tip:'Batch boil 6 eggs Sunday, eat all week' },
+  { em:'🥔', name:'Crispy Air-Fried Potato Cubes', badges:['hf'], ing:['Potatoes cubed','oil spray','seasoning blend','garlic yogurt dip'], tip:'Very high satiety. Batch air-fry and reheat' },
+  { em:'🥒', name:'Pickles + Chicken or Turkey Wrap-Ups', badges:['hp','ft'], ing:['Sliced deli chicken or turkey','pickle spears or cucumber spears'], tip:'Roll slices around pickles — zero prep' },
+  { em:'🍉', name:'Watermelon + Tajín + Lime', badges:['hf','ft'], ing:['Watermelon chunks','Tajín','lime wedge'], tip:'Summer default. Insanely refreshing' },
+  { em:'🥜', name:'Edamame', badges:['hp','hf','ft'], ing:['Frozen edamame bag','kosher salt','chili flakes'], tip:'Microwave 3 min. Sneaky protein + fiber monster' },
+  { em:'🧀', name:'Cheese Blend Quesadilla', badges:['hp','ft'], ing:['Fat-free + 2% cheese blend','large tortilla','salsa'], tip:'Keep it light and crisp. Cut into wedges' },
+  { em:'🍌', name:'Chocolate Protein Banana Pudding Bowl', badges:['hp'], ing:['Sliced banana','chocolate whey mixed into yogurt','chia seeds'], tip:'Mix whey into yogurt first, then fold in banana' },
+  { em:'🥗', name:'Mediterranean Snack Bowl', badges:['hp','hf'], ing:['Cucumber','cherry tomatoes','hummus','olives','leftover chicken or beef'], tip:'Just chop and arrange. No cooking' },
+  { em:'🌽', name:'Mexican Street Corn Yogurt Cups', badges:['hf'], ing:['Corn (canned or frozen thawed)','lime juice','chili powder','0% Greek yogurt','cotija or Parm'], tip:'Mix and eat cold or warm — both work' },
+  { em:'🍞', name:'Salmon Toast', badges:['hp','ft'], ing:['Toasted bread','shredded salmon mix from fridge','cucumber slices'], tip:'If salmon mix is prepped, this is 2 minutes flat' },
+  { em:'🍐', name:'Pear + Cheese', badges:['ft'], ing:['Ripe pear sliced','sharp 2% cheese or cottage cheese'], tip:'One of the most underrated snack combos. Period.' },
+  { em:'🍫', name:'Frozen Chocolate Berry Protein Bark', badges:['hp'], ing:['0% Greek yogurt','chocolate whey','frozen berries'], tip:'Mix, spread flat on parchment, freeze 2hrs, break and store' },
+  { em:'🍲', name:'Mini Bone Broth Soup Cup', badges:['hp','ft'], ing:['Bone broth packet','hot water','frozen veg','leftover chicken or shrimp'], tip:'Warm high-protein snack beats random grazing every time' },
+];
+
+function renderSnacks() {
+  const list = document.getElementById('snack-list');
+  list.innerHTML = '';
+  const bmap = { hp:['HP','hp'], hf:['FIBER','hf'], ft:['FAST','ft'] };
+  snacks.forEach((s, i) => {
+    const id = 'sn'+i;
+    const div = document.createElement('div');
+    div.className = 'snack-card';
+    div.id = id;
+    div.innerHTML = `
+      <div class="snack-h" onclick="document.getElementById('${id}').classList.toggle('open')">
+        <span class="snack-em">${s.em}</span>
+        <span class="snack-name">${i+1}. ${s.name}</span>
+        ${s.badges.map(b=>`<span class="badge ${bmap[b][1]}">${bmap[b][0]}</span>`).join('')}
+        <span class="arr" style="font-size:10px;color:var(--amber-dim);flex-shrink:0;margin-left:4px;transition:transform 0.2s">▶</span>
+      </div>
+      <div class="snack-body">
+        ${s.ing.map(x=>`<div class="sing">${x}</div>`).join('')}
+        ${s.tip ? `<div class="stip">→ ${s.tip}</div>` : ''}
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+// WEEK
+const weekData = [
+  { day:'Monday', meals:['Breakfast Burrito + Yogurt Parfait','Chicken Teriyaki Bowl','Shrimp Fried Rice'] },
+  { day:'Tuesday', meals:['Protein Cereal','Shredded Beef Loaded Potato','Salmon Wrap','Bone Broth Soup + Spinach'] },
+  { day:'Wednesday', meals:['Eggs + Beans Bowl','Chicken Fried Rice','Ragu Pasta','Berries + Yogurt'] },
+  { day:'Thursday', meals:['Breakfast Burrito','Taco Beef Quesadilla','Salmon Sushi Bowl','Fruit'] },
+  { day:'Friday', meals:['Protein Cereal','Chicken Pasta','Steak Frites or Steak Rice Plate','Berries + Yogurt'] },
+  { day:'Saturday', meals:['Chili Bowl (lunch)','Shrimp Garlic Pasta (dinner)'] },
+  { day:'Sunday', meals:['Reset + Prep Day','Use freezer backup meals to clear the fridge'] },
+];
+
+function renderWeek() {
+  const c = document.getElementById('week-cards');
+  weekData.forEach((d, i) => {
+    const div = document.createElement('div');
+    div.className = 'day-card';
+    div.id = 'day'+i;
+    div.innerHTML = `
+      <div class="day-h" onclick="document.getElementById('day${i}').classList.toggle('open')">
+        <span class="day-n">${d.day}</span><span class="arr">▶</span>
+      </div>
+      <div class="day-b">${d.meals.map(m=>`<div class="dm">${m}</div>`).join('')}</div>
+    `;
+    c.appendChild(div);
+  });
+}
+
+// INIT
+renderBuilder();
+renderMeals('all');
+renderSnacks();
+renderWeek();
+</script>
+</body>
+</html>
